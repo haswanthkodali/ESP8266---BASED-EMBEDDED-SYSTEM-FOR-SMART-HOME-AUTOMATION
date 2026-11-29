@@ -284,7 +284,7 @@
     <div class="section-title"><span class="section-kicker">YOUR SPACE AT A GLANCE</span><h2>Home Dashboard</h2><p>Thoughtful control for every connected corner of your home.</p></div>
     <div class="overview-grid" aria-label="Smart home overview">
       <div class="overview-card overview-light"><div class="overview-top"><span class="overview-icon">☼</span><span class="overview-label">LIGHTING</span><span id="lightingPulse" class="overview-pulse" aria-label="Lighting off"></span></div><strong><span id="lightingCount" style="font-size:inherit;font-weight:inherit;color:inherit">00</span><span> / 02</span></strong><p>Active light channels</p><div class="overview-track"><span id="lightingTrack" style="width:0%"></span></div></div>
-      <div class="overview-card overview-climate"><div class="overview-top"><span class="overview-icon">✳</span><span class="overview-label">CLIMATE</span><span class="overview-mini">FAN</span></div><strong>Comfort<span> mode</span></strong><p>Room ventilation control</p><div class="overview-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="overview-card overview-climate"><div class="overview-top"><span class="overview-icon">✳</span><span class="overview-label">CLIMATE</span><span class="overview-mini">FAN</span></div><strong><span id="climateCount" style="font-size:inherit;font-weight:inherit;color:inherit">00</span><span> / 02</span></strong><p>Active fan channels</p><div class="overview-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       <div class="overview-card overview-network"><div class="overview-top"><span class="overview-icon">⌁</span><span class="overview-label">NETWORK</span><span class="overview-mini">LIVE STATUS</span></div><strong>Cloud<span> link</span></strong><p>Firebase connection monitor</p><div class="network-visual"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
     </div>
     <div class="connection-box">
@@ -308,8 +308,8 @@
         <div class="controls"><button class="control-btn on-btn" data-relay="1" data-state="on" type="button">ON</button><button class="control-btn off-btn" data-relay="1" data-state="off" type="button">OFF</button></div>
       </div>
       <div class="device">
-        <div class="device-top"><div class="device-icon">💡</div><div class="device-status" id="status2">OFF</div></div>
-        <h3>Bulb</h3><p class="device-description">Smart bulb control</p>
+        <div class="device-top"><div class="device-icon">❄️</div><div class="device-status" id="status2">OFF</div></div>
+        <h3>Cooling Fan</h3><p class="device-description">Smart bulb control</p>
         <div class="controls"><button class="control-btn on-btn" data-relay="2" data-state="on" type="button">ON</button><button class="control-btn off-btn" data-relay="2" data-state="off" type="button">OFF</button></div>
       </div>
       <div class="device">
@@ -318,8 +318,8 @@
         <div class="controls"><button class="control-btn on-btn" data-relay="3" data-state="on" type="button">ON</button><button class="control-btn off-btn" data-relay="3" data-state="off" type="button">OFF</button></div>
       </div>
       <div class="device">
-        <div class="device-top"><div class="device-icon">🌀</div><div class="device-status" id="status4">OFF</div></div>
-        <h3>Cooling Fan</h3><p class="device-description">Cooling fan control</p>
+        <div class="device-top"><div class="device-icon">💡</div><div class="device-status" id="status4">OFF</div></div>
+        <h3>Bulb</h3><p class="device-description">Cooling fan control</p>
         <div class="controls"><button class="control-btn on-btn" data-relay="4" data-state="on" type="button">ON</button><button class="control-btn off-btn" data-relay="4" data-state="off" type="button">OFF</button></div>
       </div>
     </div>
@@ -400,13 +400,17 @@
           showMessage("Firebase database connected. Waiting for ESP8266...");
           return;
         }
-        const states = [!!data.relay1, !!data.relay2, !!data.relay3, !!data.relay4];
+          const states = [!!data.relay1, !!data.relay2, !!data.relay3, !!data.relay4];
         states.forEach((state, index) => setStatus(index + 1, state));
-        const activeLightChannels = Number(states[0]) + Number(states[1]);
+        // LIGHTING = relay1 (Light) + relay4 (Bulb)
+        const activeLightChannels = Number(states[0]) + Number(states[3]);
         byId("lightingCount").textContent = String(activeLightChannels).padStart(2, "0");
         byId("lightingTrack").style.width = `${activeLightChannels * 50}%`;
         byId("lightingPulse").classList.toggle("active", activeLightChannels > 0);
         byId("lightingPulse").setAttribute("aria-label", activeLightChannels > 0 ? "Lighting on" : "Lighting off");
+        // CLIMATE = relay2 (Cooling Fan) + relay3 (Fan)
+        const activeFanChannels = Number(states[1]) + Number(states[2]);
+        byId("climateCount").textContent = String(activeFanChannels).padStart(2, "0");
         const activeCount = states.filter(Boolean).length;
         byId("systemState").textContent = activeCount === 0 ? "ALL OFF" : `${activeCount} DEVICE${activeCount > 1 ? "S" : ""} ON`;
         byId("systemState").style.color = activeCount ? "#22c55e" : "#ef4444";
